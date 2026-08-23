@@ -6,23 +6,21 @@
 RWTexture2D<float4> Result;
 
 
-public struct cell
-{
-    Color color;    
-}
+struct cell{
+    float4 rgb;    
+};
 
-int mapSize;
+uint mapSize;
+uint height;
+uint width;
 
 
-[numthreads(8,8,1)]
-void CSMain (uint3 id : SV_DispatchThreadID)
+[numthreads(256,1,1)]
+void GravityMap (uint3 id : SV_DispatchThreadID)
 {
     // TODO: insert actual code here!
-
-    Result[id.xy] = float4(id.x & id.y, (id.x & 15)/15.0, (id.y & 15)/15.0, 0.0);
-
-
-
-
+	uint x = id.x;
+	uint y = id.y;
+	if (x >= width || y >= height) return;
 
 }

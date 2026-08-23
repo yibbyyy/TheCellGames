@@ -23,9 +23,10 @@ public class CreateBuffer : MonoBehaviour
     {
         Color color;    
     }
-
     //static readonly int CellColorID = Shader.PropertyToID("color");
     static readonly int MapSizeID = Shader.PropertyToID("mapSize");
+    static readonly int HeightID = Shader.PropertyToID("height");
+    static readonly int WidthID = Shader.PropertyToID("width");
 
     void Start()
     {
@@ -33,6 +34,8 @@ public class CreateBuffer : MonoBehaviour
 
         moveKernel = gravityShader.FindKernel("GravityMap");
         gravityShader.SetInt(MapSizeID, width * height);
+        gravityShader.SetInt(HeightID, height);
+        gravityShader.SetInt(WidthID, width);   
 
     }
     protected void GenerateMap()
