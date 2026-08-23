@@ -6,7 +6,7 @@ using UnityEngine;
 public class CreateBuffer : MonoBehaviour
 {
     public int width, height;
-    int[,] map;
+    Cell[,] map;
     public string seed;
     public bool useRandomSeed;
     [Range(0, 100)]
@@ -14,14 +14,14 @@ public class CreateBuffer : MonoBehaviour
 
 
     [SerializeField] ComputeShader gravityShader;
-    ComputeBuffer mapBuffer;
-    int moveKernel;
-    
+    ComputeBuffer cells;
+    int gravKernel;
 
+    public RenderTexture renderTexture;
 
-    public struct cell
+    public struct Cell
     {
-        Color color;    
+        public Vector4 rgb;
     }
     //static readonly int CellColorID = Shader.PropertyToID("color");
     static readonly int MapSizeID = Shader.PropertyToID("mapSize");
@@ -32,11 +32,19 @@ public class CreateBuffer : MonoBehaviour
     {
         GenerateMap();
 
-        moveKernel = gravityShader.FindKernel("GravityMap");
+        gravKernel = gravityShader.FindKernel("GravityMap");
         gravityShader.SetInt(MapSizeID, width * height);
         gravityShader.SetInt(HeightID, height);
         gravityShader.SetInt(WidthID, width);   
 
+        renderTexture = new RenderTexture(width, height, 0);
+        renderTexture.enableRandomWrite = true;
+        renderTexture.Create();
+
+        gravityShader.SetTexture(gravKernel, "Result", renderTexture);
+
+        gravityShader.SetBuffer(gravKernel, "cells", cells);
+        gravityShader.Dispatch(gravKernel, renderTexture.width / 8, renderTexture.height / 8, 1);
     }
     protected void GenerateMap()
     {
@@ -44,18 +52,19 @@ public class CreateBuffer : MonoBehaviour
         //Debug.Log($"Seed = {seed}");
         System.Random prng = new System.Random(seed.GetHashCode());
 
-
+        map = new Cell[width, height];
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)
             {
-                map[x, y] = prng.Next(0, 110) / 10;
+                float greyscale = 1 - (prng.Next(0, 110) / 100);
+                map[x, y].rgb = new Vector4(greyscale, greyscale, greyscale, 0);
 
             }
         }
 
-        mapBuffer = new ComputeBuffer(width * height, Marshal.SizeOf<cell>());
-        mapBuffer.SetData(map);
+        cells = new ComputeBuffer(width * height, Marshal.SizeOf<Cell>());
+        cells.SetData(map);
     }
 
 }

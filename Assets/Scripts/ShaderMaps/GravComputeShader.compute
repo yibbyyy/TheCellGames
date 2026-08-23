@@ -5,10 +5,13 @@
 // with cs.SetTexture
 RWTexture2D<float4> Result;
 
-
-struct cell{
+struct Cell{
     float4 rgb;    
 };
+
+RWStructuredBuffer<Cell> cells;
+
+
 
 uint mapSize;
 uint height;
@@ -22,5 +25,25 @@ void GravityMap (uint3 id : SV_DispatchThreadID)
 	uint x = id.x;
 	uint y = id.y;
 	if (x >= width || y >= height) return;
+	float4 greyScale = cells[id.x, id.y].rgb; 
+	Result[id.xy] = greyScale;
+
+	
+	
+    //if (Result[x, y] != 0 && IsDenser(x, y))					
+	//{
+	//	int curr = Result[x, y];
+	//	Result[x, y] = Result[x, y - 1];
+	//	Result[x, y - 1] = curr;
+	//}
+	
 
 }
+
+//bool IsDenser(int x, int y)
+//{
+//  if (y == 0) return false;
+//  if (Result[x,y] > Result[x, y - 1]) return true;
+//	else return false;
+//}
+
