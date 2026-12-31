@@ -1,0 +1,184 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel FillMap //initialization kernel deployed in start 
+
+
+
+uint width, height;
+
+
+struct RigidCell
+{
+    //might need to store position
+    uint2 position;
+    float mass;
+    float2 linear_velocity;
+    float damping;
+    
+    //needs blittable types, which bool is not. 
+    
+    //bool useGravity;
+    //bool isStable;
+    
+    //for drawing to texture
+    //float4 color;
+};
+
+RWStructuredBuffer<RigidCell> cellBuffer;
+
+RWTexture2D<float4> Result;
+
+
+
+
+
+[numthreads(8,8,1)]
+void FillMap (uint3 id : SV_DispatchThreadID)
+{
+    
+    uint index = id.y * width + id.x;
+    RigidCell cell = cellBuffer[index];
+    cell.position = uint2(id.x, id.y);
+    //draw black if buffer has cell at location.    
+    if (cell.mass == 1)
+    {
+        Result[id.xy] = float4(1, 1, 1, 1);
+    }
+    else
+    {
+        Result[id.xy] = float4(0, 0, 0, 0);
+    }
+    
+}
+
+//urm lets keep this really dumbed down for now
+//gravity will be a constant (0,-1) 
+void ApplyGravity(RigidCell cell)
+{
+    cell.linear_velocity = float2(0, -1);
+}
+
+//this will translate a cells linear velocity into some form of "movement"
+//in a discrete time step
+
+void InterpretLinearVelocity(RigidCell cell)
+{
+    float2 targetPosition = cell.position + cell.linear_velocity;
+    float2 currPosition = cell.position;
+
+    bool collided;
+    RigidCell collision;
+    
+    int xStep = cell.linear_velocity.x / abs(cell.linear_velocity.x);
+    int yStep = cell.linear_velocity.y / abs(cell.linear_velocity.y);
+    
+    
+    
+    while (currPosition != targetPosition && !collided)
+    {
+        float2 nextX = currPosition + float2(xStep, 0);
+        float2 nextY = currPosition + float2(0, yStep);
+        float2 nextXY = float2(nextX.x, nextY.y);
+        //check next x
+        if (cellBuffer[nextX.y * width + nextX.x].mass == 1)
+        {
+            collided = true;
+            collision = cellBuffer[nextX.y * width + nextX.x];
+            return;
+        }
+        
+        //check next y 
+        if (cellBuffer[nextY.y * width + nextY.x].mass == 1)
+        {
+            collided = true;
+            collision = cellBuffer[nextY.y * width + nextY.x];
+            return;
+        }
+           
+    
+        if (cellBuffer[nextXY.y * width + nextXY.x].mass == 1)
+        {
+            collided = true;
+            collision = cellBuffer[nextXY.y * width + nextXY.x];
+            return;
+        }   
+
+        currPosition = nextXY;
+    }
+    
+    //So now we have a loop that should terminate either when it reaches its target destination
+    //or until another solid is detected
+//    if (collided)
+  //  {
+        
+   // }
+    
+    //if we keep going down this path we will have to consider alternatives
+    //and more specifically when we check for collisions, process forces, and write outputs
+    //like viewing the map as a vector field and checking for vector intersections
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    //essentially, we have a point and a vector. we want to follow the path of the vector 
+    //and check for collisions
+    //lets walk through two examples
+    // vel = (0,-1)
+    // we want to index just (id.y-1) * width + id.x
+    // 
+   
+    // vel = (2, 3)
+    //check at +1,0  0,+1  +1,+1   so on so forth until +2, +3
+    
+    // how to write a loop that does this
+    
+    
+    
+    
+}
+
+[numthreads(8,8,1)]
+void ApplyForces(uint3 id : SV_DispatchThreadID)
+{
+    RigidCell cell = cellBuffer[id.y * width + id.x];
+    if (cell.mass != 0)
+    {
+        ApplyGravity(cell);
+
+    }
+}
+
+//Thoughts while doing this shit
+//empty cells are currently just a cell with mass = 0
+//find out null equivalence in this lang and maybe we can sparsely load the buffer?
+
+
+
+//I think we need a tighter plan
+//for one, we are going down noitas route. 
+//Simple sand. not rigidbodies 
+//whats the plan
+//
+// okay we want an empty map
+// we process all movements onto a map
+// okay unless we can double place stuff i dont see how we do collisions
+// how would we double place stuff
+// no, we'll check the texture and load that pixel
+// we also nedd to think about simulation steps
+// when do
+
+
+
+[numthreads(8, 8, 1)]
+void CheckCollisions(uint3 id : SV_DispatchThreadID)
+{
+    
+    //check if at bottom of texture. that will be our current check.
+}
+
+
+

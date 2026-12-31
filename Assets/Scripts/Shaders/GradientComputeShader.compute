@@ -1,0 +1,151 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel GenerateGradient
+
+#pragma kernel Gravity
+
+// Create a RenderTexture with enableRandomWrite flag and set it
+// with cs.SetTexture
+RWTexture2D<float4> Result;
+
+struct Cell
+{
+    float4 color;
+};
+
+
+
+RWStructuredBuffer<Cell> cellBuffer;
+
+uint height, width;
+
+///Okay cooking time
+//Lets try and keep this extraordinarily simple
+//Create a random gradient buffer in c#
+//pass it here -
+//use the buffer to write to Result texture 
+//We operate on the Result and write to the buffer, 2
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+//then use the buffer to update the result.
+//dispose of the buffer when done
+
+
+[numthreads(8,8,1)]
+void GenerateGradient (uint3 id : SV_DispatchThreadID)
+{    
+    Result[id.xy] = cellBuffer[id.y + width * id.x].color;   
+    //Result[id.xy] = float4(id.x & id.y, (id.x & 15)/15.0, (id.y & 15)/15.0, 0.0);
+}
+
+
+
+//Lets try working with multiple shaders 
+//make a simple collision checker and gravity deal
+
+//naive gravity shader
+
+
+
+
+[numthreads(8,8,1)]
+void Gravity(uint3 id : SV_DispatchThreadID)
+{
+   
+    float greyscale = cellBuffer[id.y + width * id.x].color.w;
+    
+    
+    
+    
+    
+    if (greyscale == 0)
+    {
+        return;
+    }
+    else if (0 < greyscale && greyscale <= 1)
+    {
+        
+    }
+    else if (1 < greyscale)
+    {
+        //do solid thing
+    }
+    
+    
+    Result[id.xy];
+   
+}
+
+//this is supposed to be gravity stuff lol
+
+[numthreads(8,8,1)]
+void CheckCollision(uint3 id : SV_DispatchThreadID)
+{
+
+}
+
+//time to also go back to the old questions
+//of how to apply stupid gravity
+//lets try with 3 states
+//greyness = 0 == air
+// 0 < greyness <= .1 == water
+//.1 < greyness <= 1 == solid
+
+
+//U KNOW WHAT FUCK IT LETS MAKE FORCES INSTEAD
+//FUCK THE NAIVE IMPLEMENTATION
+
+void ApplySolidGravity(uint3 id)
+{
+    
+}
+
+void CheckState(uint3 id)
+{
+    
+}
+
+//Lets try
+
+
+//this is stuff from one tutorial i cant remember which
+float _Step;
+
+float2 GetUV(uint3 id)
+{
+    return (id.xy + 0.5) * _Step - 1.0;
+}
+
+void SetPosition(uint3 id, float4 color)
+{
+    if (id.x < width && id.y < height)
+    {
+        cellBuffer[id.y * width + id.x].color = color;
+    }
+}

@@ -14,7 +14,7 @@ public class CreateBuffer : MonoBehaviour
 
 
     [SerializeField] ComputeShader gravityShader;
-    ComputeBuffer cells;
+    ComputeBuffer cellBuffer;
     int gravKernel;
 
     public RenderTexture renderTexture;
@@ -43,7 +43,7 @@ public class CreateBuffer : MonoBehaviour
 
         gravityShader.SetTexture(gravKernel, "Result", renderTexture);
 
-        gravityShader.SetBuffer(gravKernel, "cells", cells);
+        gravityShader.SetBuffer(gravKernel, "cells", cellBuffer);
         gravityShader.Dispatch(gravKernel, renderTexture.width / 8, renderTexture.height / 8, 1);
     }
     protected void GenerateMap()
@@ -63,8 +63,8 @@ public class CreateBuffer : MonoBehaviour
             }
         }
 
-        cells = new ComputeBuffer(width * height, Marshal.SizeOf<Cell>());
-        cells.SetData(map);
+        cellBuffer = new ComputeBuffer(width * height, Marshal.SizeOf<Cell>());
+        cellBuffer.SetData(map);
     }
 
 }

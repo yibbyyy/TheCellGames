@@ -1,0 +1,24 @@
+#pragma kernel Draw
+
+uint width, height;
+RWTexture2D<float4> Result;
+
+struct ParticleData
+{
+    float2 position;
+    float2 velocity;
+    float4 color;
+};
+
+
+RWStructuredBuffer<ParticleData> buffer;
+
+[numthreads(8,8,1)]
+void Draw (uint3 id : SV_DispatchThreadID)
+{
+    
+    if (id.x >= width || id.y >= height)
+        return;
+
+    Result[id.xy] = buffer[id.x * height + id.y].color;
+}

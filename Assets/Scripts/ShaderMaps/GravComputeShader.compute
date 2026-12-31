@@ -25,8 +25,8 @@ void GravityMap (uint3 id : SV_DispatchThreadID)
 	uint x = id.x;
 	uint y = id.y;
 	if (x >= width || y >= height) return;
-	float4 greyScale = cells[id.x, id.y].rgb; 
-	Result[id.xy] = greyScale;
+	//float4 greyScale = cells[id.x, id.y].rgb; 
+	//Result[id.xy] = greyScale;
 
 	
 	

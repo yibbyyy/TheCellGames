@@ -1,0 +1,27 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel Draw
+
+// Create a RenderTexture with enableRandomWrite flag and set it
+// with cs.SetTexture
+RWTexture2D<float4> Result;
+RWStructuredBuffer<float4> buffer;
+
+uint width, height;
+
+
+
+int GetIndex(uint2 pos)
+{
+    return pos.x * height + pos.y;
+}
+
+
+[numthreads(8,8,1)]
+void Draw (uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= width || id.y >= height)
+        return;
+    
+    Result[id.xy] = buffer[GetIndex(id.xy)];
+}
+
